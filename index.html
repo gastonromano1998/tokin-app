@@ -570,8 +570,11 @@ function openTokin(url) {
   if (inFrame) { toParent({ type: 'open', url, country: c.name }); return; }
   $('#openTx').textContent = 'Abriendo Tokin ' + c.name + '…';
   $('#opening').classList.add('on');
-  setTimeout(() => { location.href = url; }, 450);
-  setTimeout(() => $('#opening').classList.remove('on'), 4000);
+  /* En el iPhone, la app instalada abre Tokin en Safari, donde el PDV ya tiene su sesión de 30 días */
+  const iosV = +((navigator.userAgent.match(/OS (\d+)_/) || [])[1] || 0);
+  const target = (isIOS && standalone() && iosV >= 17) ? 'x-safari-' + url : url;
+  setTimeout(() => { if (target !== url) { location.href = target; } else if (standalone() && !isIOS) { const w = window.open(url, '_blank'); if (!w) location.href = url; } else { location.href = url; } }, 450);
+  setTimeout(() => { $('#opening').classList.remove('on'); if (st.country) go('s-main'); }, target !== url ? 1500 : 4000);
 }
 
 /* ---------- Avisos ---------- */
