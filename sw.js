@@ -1,5 +1,5 @@
 /* Tokin · service worker: funciona sin conexión y muestra los avisos */
-const CACHE = 'tokin-app-gh-v5';
+const CACHE = 'tokin-app-gh-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
@@ -39,6 +39,21 @@ self.addEventListener('message', e => {
     tag: d.tag || ('tokin-' + Date.now()),
     data: { url: d.url || '', art: d.art || '' }
   })));
+});
+
+/* Avisos push que llegan del servidor (aunque la app esté cerrada) */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'Tokin', body: e.data ? e.data.text() : '' }; }
+  const opt = {
+    body: d.body || '',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: d.tag || ('tokin-' + Date.now()),
+    data: { url: d.url || '', art: d.art || '' }
+  };
+  if (d.image) opt.image = d.image;
+  e.waitUntil(self.registration.showNotification(d.title || 'Tokin', opt));
 });
 
 /* Al tocar un aviso: abre el contenido en la app o la tienda Tokin */

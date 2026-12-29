@@ -379,7 +379,7 @@ body.shell>.app{display:none}
    <p class="hint">Probá cómo le llegan los avisos al PDV. El aviso llega en unos segundos.</p>
    <div class="demo" id="demoList"></div>
    <button class="row danger" id="resetBtn"><span class="e">↺</span><div><b>Volver a empezar</b><small>Borra el país y los ajustes de esta app</small></div></button>
-   <p class="ver">Tokin · versión 1.4</p>
+   <p class="ver">Tokin · versión 1.5</p>
   </div>
  </section>
 
@@ -672,10 +672,26 @@ function sysAlert() {
     const done = v => { a.classList.remove('on'); $('#dim').style.opacity = 0; setTimeout(() => $('#dim').classList.remove('on'), 250); res(v); };
     $('#saYes').onclick = () => done(true); $('#saNo').onclick = () => done(false); });
 }
+
+/* ---------- Avisos push reales (Firebase + GitHub Actions) ---------- */
+const PUSH = { db: 'https://tokin-app-demo-default-rtdb.firebaseio.com', key: 'BD94PoW0EYn-NKJ_KPgDi0Ip4a6mzFuphcuC_SXuApw02acB_rHNZ5v3Q5PV5NLMlw3bYhdC0ozPAEYoAq8261w' };
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function subscribePush() {
+  try {
+    if (window.SINGLE || inFrame || !('PushManager' in window)) return false;
+    const reg = await ensureSW(); if (!reg) return false;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(PUSH.key) });
+    const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const r = await fetch(`${PUSH.db}/subs/${id}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sub: sub.toJSON(), t0: { '.sv': 'timestamp' }, country: st.country || 'ar', ios: isIOS, sent: { a1: true } }) });
+    st.pushId = id; save(); return r.ok;
+  } catch (e) { return false; }
+}
 async function askPermission() {
   if (inFrame || !canNotify() || (isIOS && !standalone())) { const v = await sysAlert(); st.notifAsked = true; st.notifOn = v; st.simNotif = true; save(); return v; }
   const p = await Notification.requestPermission();
   st.notifAsked = true; st.notifOn = p === 'granted'; save();
+  if (p === 'granted') subscribePush();
   return p === 'granted';
 }
 function linkSheet() {
@@ -698,7 +714,7 @@ async function activateFlow() {
   }
   const linked = await linkSheet();
   st.linked = linked; save(); render('s-notif');
-  await notify({ title: '¡Listo! Avisos de Tokin activados', body: linked ? 'Te vamos a avisar de tus pedidos, ofertas y cupones.' : 'Te vamos a avisar de ofertas y novedades de tu país.' });
+  await notify({ title: '¡Listo! 🎉 Ya vas a recibir tus avisos de Tokin', body: 'Te contamos de tus pedidos, ofertas y novedades.' });
   await sleep(1400); finishOnboarding();
 }
 function finishOnboarding() { go('s-main'); setTimeout(() => openTokin(), 600); }

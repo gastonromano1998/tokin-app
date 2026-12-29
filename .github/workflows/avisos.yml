@@ -1,0 +1,27 @@
+name: Avisos push Tokin
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      aviso:
+        description: 'Aviso de prueba para mandar ahora a todos los celulares'
+        type: choice
+        options: [a2, a3, a4, a5]
+        default: a2
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --prefix push --no-audit --no-fund
+      - run: node push/send.js
+        env:
+          DB: https://tokin-app-demo-default-rtdb.firebaseio.com
+          DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && 'test' || 'cron' }}
+          TEST_STEP: ${{ github.event.inputs.aviso }}
