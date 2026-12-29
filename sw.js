@@ -1,5 +1,5 @@
 /* Tokin · service worker: funciona sin conexión y muestra los avisos */
-const CACHE = 'tokin-app-gh-v8';
+const CACHE = 'tokin-app-gh-v9';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
@@ -56,16 +56,15 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(d.title || 'Tokin', opt));
 });
 
-/* Al tocar un aviso: abre el contenido en la app o la tienda Tokin */
+/* Al tocar un aviso: siempre abre la app, y la app abre Tokin en el navegador que eligió el usuario */
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const { url, art } = e.notification.data || {};
-  const target = art ? new URL('./index.html#art-' + art, self.location).href : (url || new URL('./index.html', self.location).href);
+  const { art } = e.notification.data || {};
+  const msg = art ? { type: 'open-art', art } : { type: 'open-tokin' };
+  const target = new URL('./index.html#' + (art ? 'art-' + art : 'tokin'), self.location).href;
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (art) {
-      for (const c of all) { if ('focus' in c) { c.postMessage({ type: 'open-art', art }); return c.focus(); } }
-    }
+    for (const c of all) { if ('focus' in c) { c.postMessage(msg); return c.focus(); } }
     return self.clients.openWindow(target);
   })());
 });

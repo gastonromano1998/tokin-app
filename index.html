@@ -379,7 +379,7 @@ body.shell>.app{display:none}
    <p class="hint">Probá cómo le llegan los avisos al PDV. El aviso llega en unos segundos.</p>
    <div class="demo" id="demoList"></div>
    <button class="row danger" id="resetBtn"><span class="e">↺</span><div><b>Volver a empezar</b><small>Borra el país y los ajustes de esta app</small></div></button>
-   <p class="ver">Tokin · versión 1.7</p>
+   <p class="ver">Tokin · versión 1.8</p>
   </div>
  </section>
 
@@ -795,7 +795,7 @@ $('#addBtn').addEventListener('click', addSheet);
 $('#skipLand').addEventListener('click', async () => { SS.set('tk.skipLand', 1); go('s-splash'); await sleep(1100); start(); });
 addEventListener('appinstalled', () => { closeSheet(); toast('¡Listo! Abrí Tokin desde el ícono de tu celular.', 4000); });
 addEventListener('message', e => { const d = e.data || {}; if (!d.tkp) return; if (d.type === 'art') openArt(d.art, 's-main'); if (d.type === 'main') go('s-main'); });
-try { navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.type === 'open-art') openArt(e.data.art, 's-main'); }); } catch (e) {}
+try { navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.type === 'open-art') openArt(e.data.art, 's-main'); if (e.data?.type === 'open-tokin') { go('s-main'); openTokin(); } }); } catch (e) {}
 
 /* ---------- Inicio ---------- */
 async function boot() {
@@ -807,6 +807,7 @@ async function boot() {
 }
 function start() {
   const h = location.hash;
+  if (st.country && h === '#tokin') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} go('s-main'); return openTokin(); }
   if (st.country && h.startsWith('#art-')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} return openArt(h.slice(5), 's-main'); }
   if (!st.country) return go('s-country');
   const last = +SS.get('tk.launched') || 0;
