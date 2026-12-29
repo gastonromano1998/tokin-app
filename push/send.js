@@ -11,6 +11,7 @@ const STEPS = [
   { k: 'a3', at: 90 * MIN, title: '🔥 Ofertas de la semana', body: 'Jugos en polvo Arcor con 12% OFF por display.', url: HOME, image: BASE + 'img/push-jugos.jpg' },
   { k: 'a4', at: 180 * MIN, title: '🍦 Helados Águila: cómo exhibirlos', body: 'Canasto superior y frentes en bloque para vender más.', art: 'e5', image: BASE + 'img/push-helados.jpg' },
   { k: 'a6', at: 300 * MIN, title: '🌿 Top Line: ordená tu exhibidor', body: 'Por línea de lanzamiento, así tus clientes encuentran rápido lo nuevo.', art: 'e6', image: BASE + 'img/push-topline.jpg' },
+  { k: 'a7', at: 390 * MIN, title: '🧀 Mac & Cheese: cómo exhibirlo', body: '+4 frentes, en el punto caliente y al lado de pastas y arroces.', art: 'e7', image: BASE + 'img/push-maccheese.jpg' },
   { k: 'a5', at: 480 * MIN, title: '🎟️ Tenés un cupón esperándote', body: 'Usalo en tu próximo pedido en Tokin.', url: HOME, image: BASE + 'img/push-cupon.jpg' },
 ];
 
