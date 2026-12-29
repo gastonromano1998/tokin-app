@@ -7,7 +7,7 @@ on:
       aviso:
         description: 'Aviso de prueba para mandar ahora a todos los celulares'
         type: choice
-        options: [a2, a3, a4, a5]
+        options: [a2, a3, a4, a6, a5]
         default: a2
 jobs:
   enviar:

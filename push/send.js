@@ -9,7 +9,8 @@ const MIN = 60 * 1000;
 const STEPS = [
   { k: 'a2', at: 10 * MIN, title: '🔁 Repetí tu último pedido en un toque', body: 'Entrá, tocá Repetir pedido y listo.', art: 't2', image: BASE + 'img/push-repetir.jpg' },
   { k: 'a3', at: 90 * MIN, title: '🔥 Ofertas de la semana', body: 'Jugos en polvo Arcor con 12% OFF por display.', url: HOME, image: BASE + 'img/push-jugos.jpg' },
-  { k: 'a4', at: 180 * MIN, title: '💡 Tip para tu negocio', body: 'Así se exhiben las golosinas para vender más.', art: 'e2', image: BASE + 'img/push-tip.jpg' },
+  { k: 'a4', at: 180 * MIN, title: '🍦 Helados Águila: cómo exhibirlos', body: 'Canasto superior y frentes en bloque para vender más.', art: 'e5', image: BASE + 'img/push-helados.jpg' },
+  { k: 'a6', at: 300 * MIN, title: '🌿 Top Line: ordená tu exhibidor', body: 'Por línea de lanzamiento, así tus clientes encuentran rápido lo nuevo.', art: 'e6', image: BASE + 'img/push-topline.jpg' },
   { k: 'a5', at: 480 * MIN, title: '🎟️ Tenés un cupón esperándote', body: 'Usalo en tu próximo pedido en Tokin.', url: HOME, image: BASE + 'img/push-cupon.jpg' },
 ];
 
