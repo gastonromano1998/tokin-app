@@ -13,11 +13,13 @@ const STEPS = [
   { k: 'a5', at: 480 * MIN, title: '🎟️ Tenés un cupón esperándote', body: 'Usalo en tu próximo pedido en Tokin.', url: HOME, image: BASE + 'img/push-cupon.jpg' },
 ];
 
+if (!DB_SECRET || !VAPID_PRIVATE) { console.log('Faltan las claves: todavía no se configuró el envío.'); process.exit(0); }
 webpush.setVapidDetails(BASE, VAPID_PUBLIC, VAPID_PRIVATE);
 const api = (path, opt = {}) => fetch(`${DB}/${path}.json?auth=${DB_SECRET}`, opt).then(r => r.json());
 
 (async () => {
-  const subs = (await api('subs')) || {};
+  const subs = (await api('subs').catch(() => null)) || {};
+  if (subs.error) { console.log('Firebase: ' + subs.error); return; }
   const now = Date.now();
   let sent = 0;
   for (const [id, s] of Object.entries(subs)) {
