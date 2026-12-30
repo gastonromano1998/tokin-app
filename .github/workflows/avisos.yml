@@ -1,17 +1,26 @@
 name: Avisos push Tokin
+# Un proceso que queda revisando cada minuto (casi 6 h) y al terminar se vuelve a lanzar solo.
+# El horario de cada hora es un respaldo por si se corta.
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       aviso:
-        description: 'Aviso de prueba para mandar ahora a todos los celulares'
+        description: 'auto = envío automático · o elegí un aviso para mandarlo ahora a todos los celulares'
         type: choice
-        options: [a2, a3, a4, a6, a7, a5]
-        default: a2
+        options: [auto, a2, a3, a4, a6, a7, a5]
+        default: auto
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: avisos-${{ github.event.inputs.aviso || 'auto' }}
+  cancel-in-progress: false
 jobs:
   enviar:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,5 +32,12 @@ jobs:
           DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
           VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
-          MODE: ${{ github.event_name == 'workflow_dispatch' && 'test' || 'cron' }}
+          MODE: ${{ (github.event.inputs.aviso && github.event.inputs.aviso != 'auto') && 'test' || 'cron' }}
           TEST_STEP: ${{ github.event.inputs.aviso }}
+          LOOP_MIN: ${{ (github.event.inputs.aviso && github.event.inputs.aviso != 'auto') && '0' || '340' }}
+      - name: Volver a lanzarse
+        if: ${{ !github.event.inputs.aviso || github.event.inputs.aviso == 'auto' }}
+        run: gh workflow run avisos.yml --ref main -f aviso=auto
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

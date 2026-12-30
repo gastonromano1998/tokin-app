@@ -1,7 +1,7 @@
 // Manda la secuencia de avisos de Tokin a cada celular suscripto.
 // Corre en GitHub Actions cada 5 minutos (y a mano con "Run workflow").
 const webpush = require('web-push');
-const { DB, DB_SECRET, VAPID_PUBLIC, VAPID_PRIVATE, MODE = 'cron', TEST_STEP = 'a2' } = process.env;
+const { DB, DB_SECRET, VAPID_PUBLIC, VAPID_PRIVATE, MODE = 'cron', TEST_STEP = 'a2', LOOP_MIN = '0' } = process.env;
 const BASE = 'https://gastonromano1998.github.io/tokin-app/';
 const HOME = 'https://tokintienda.com.ar/store/home';
 const MIN = 60 * 1000;
@@ -19,7 +19,7 @@ if (!DB_SECRET || !VAPID_PRIVATE) { console.log('Faltan las claves: todavía no 
 webpush.setVapidDetails(BASE, VAPID_PUBLIC, VAPID_PRIVATE);
 const api = (path, opt = {}) => fetch(`${DB}/${path}.json?auth=${DB_SECRET}`, opt).then(r => r.json());
 
-(async () => {
+async function tick() {
   const subs = (await api('subs').catch(() => null)) || {};
   if (subs.error) { console.log('Firebase: ' + subs.error); return; }
   const now = Date.now();
@@ -50,5 +50,15 @@ const api = (path, opt = {}) => fetch(`${DB}/${path}.json?auth=${DB_SECRET}`, op
       if (e.statusCode === 404 || e.statusCode === 410) await api(`subs/${id}`, { method: 'DELETE' });
     }
   }
-  console.log(`Avisos enviados: ${sent} · Celulares suscriptos: ${Object.keys(subs).length}`);
+  console.log(`${new Date().toISOString()} · Avisos enviados: ${sent} · Celulares suscriptos: ${Object.keys(subs).length}`);
+}
+
+// Modo continuo: revisa cada minuto durante LOOP_MIN minutos (así los horarios se cumplen al minuto)
+(async () => {
+  const end = Date.now() + (+LOOP_MIN) * MIN;
+  do {
+    try { await tick(); } catch (e) { console.log('Error: ' + e.message); }
+    if (MODE === 'test' || Date.now() >= end) break;
+    await new Promise(r => setTimeout(r, MIN));
+  } while (Date.now() < end);
 })();
